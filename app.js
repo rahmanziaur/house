@@ -89,14 +89,18 @@ function renderList() {
     cell(tr, r.category);
     cell(tr, r.description);
     cell(tr, money(Number(r.amount)), 'num');
-    const del = document.createElement('button');
-    del.className = 'secondary small';
-    del.textContent = 'Delete';
-    del.setAttribute('aria-label', `Delete ${r.category} ${r.spent_on}`);
-    del.onclick = () => remove(r.id);
-    tr.insertCell().append(del);
-    tr.cells[4].className = 'no-print';
+    tr.insertCell().append(button('Edit', r, () => startEdit(r)), button('Delete', r, () => remove(r.id)));
+    tr.cells[4].className = 'no-print actions';
   }
+}
+
+function button(label, r, onclick) {
+  const b = document.createElement('button');
+  b.className = 'secondary small';
+  b.textContent = label;
+  b.setAttribute('aria-label', `${label} ${r.category} ${r.spent_on} ${money(Number(r.amount))}`);
+  b.onclick = onclick;
+  return b;
 }
 
 async function load() {
@@ -112,6 +116,7 @@ async function remove(id) {
   if (!confirm('Delete this expense?')) return;
   const { error } = await db.from('expenses').delete().eq('id', id);
   if (error) return alert('Could not delete: ' + error.message);
+  if (id === editingId) stopEdit();
   load();
 }
 
@@ -164,7 +169,38 @@ $('login-form').onsubmit = async e => {
 };
 $('logout').onclick = () => db.auth.signOut();
 
-// --- add expense ---
+// --- add / edit expense ---
+let editingId = null; // id of the expense being edited, null when adding
+
+function startEdit(r) {
+  editingId = r.id;
+  addForm.spent_on.value = r.spent_on;
+  addForm.category.value = r.category;
+  addForm.amount.value = r.amount;
+  addForm.description.value = r.description;
+  addForm.new_category.value = '';
+  toggleNewCategory();
+  $('form-title').textContent = 'Edit expense';
+  $('submit-btn').textContent = 'Save changes';
+  $('cancel-edit').hidden = false;
+  $('add-error').textContent = '';
+  addForm.scrollIntoView({ behavior: 'smooth' });
+  addForm.amount.focus({ preventScroll: true });
+}
+
+function stopEdit() {
+  editingId = null;
+  addForm.amount.value = '';
+  addForm.description.value = '';
+  addForm.new_category.value = '';
+  addForm.spent_on.value = new Date().toLocaleDateString('en-CA');
+  $('form-title').textContent = 'Add expense';
+  $('submit-btn').textContent = 'Add';
+  $('cancel-edit').hidden = true;
+  $('add-error').textContent = '';
+}
+$('cancel-edit').onclick = stopEdit;
+
 function toggleNewCategory() {
   $('new-cat-label').hidden = addForm.category.value !== OTHER;
 }
@@ -182,17 +218,26 @@ addForm.onsubmit = async e => {
     category = categoriesOf(rows).find(c => c.toLowerCase() === typed.toLowerCase())
       || typed[0].toUpperCase() + typed.slice(1);
   }
-  const button = addForm.querySelector('button');
-  button.disabled = true; // stop double-clicks from saving the same expense twice
-  const { error } = await db.from('expenses').insert({
-    spent_on: f.spent_on, category, description: f.description.trim(), amount: Number(f.amount),
-  });
-  button.disabled = false;
+  const submit = $('submit-btn');
+  submit.disabled = true; // stop double-clicks from saving the same expense twice
+  const values = { spent_on: f.spent_on, category, description: f.description.trim(), amount: Number(f.amount) };
+  let error;
+  if (editingId) {
+    // .select() returns the changed row: an empty result means nothing was updated (e.g. no update permission).
+    const res = await db.from('expenses').update(values).eq('id', editingId).select('id');
+    error = res.error || (res.data.length ? null : { message: 'expense not found or no permission to update it' });
+  } else {
+    ({ error } = await db.from('expenses').insert(values));
+  }
+  submit.disabled = false;
   $('add-error').textContent = error ? 'Could not save: ' + error.message : '';
   if (error) return;
-  addForm.amount.value = '';
-  addForm.description.value = '';
-  addForm.new_category.value = '';
+  if (editingId) stopEdit();
+  else {
+    addForm.amount.value = '';
+    addForm.description.value = '';
+    addForm.new_category.value = '';
+  }
   await load();
   addForm.category.value = category; // a newly named category is now in the list; keep it selected
   toggleNewCategory();

@@ -16,6 +16,8 @@ alter table public.expenses enable row level security;
 create policy "read own"   on public.expenses for select to authenticated using (auth.uid() = user_id);
 create policy "add own"    on public.expenses for insert to authenticated with check (auth.uid() = user_id);
 create policy "delete own" on public.expenses for delete to authenticated using (auth.uid() = user_id);
+create policy "update own" on public.expenses for update to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
-grant select, insert, delete on public.expenses to authenticated;
+grant select, insert, update, delete on public.expenses to authenticated;
 grant usage on sequence public.expenses_id_seq to authenticated;
