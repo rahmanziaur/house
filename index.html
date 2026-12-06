@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>House Expenses</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>House Expenses</h1>
+    <button id="logout" class="secondary" hidden>Log out</button>
+  </header>
+
+  <main>
+    <section id="login-view" hidden>
+      <form id="login-form" class="card narrow">
+        <h2>Log in</h2>
+        <label>Email <input type="email" name="email" required autocomplete="username"></label>
+        <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+        <button>Log in</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="app-view" hidden>
+      <form id="add-form" class="card">
+        <h2>Add expense</h2>
+        <div class="row">
+          <label>Date <input type="date" name="spent_on" required></label>
+          <label>Category <select name="category" required></select></label>
+          <label>Amount (৳) <input type="number" name="amount" min="0.01" step="0.01" required inputmode="decimal"></label>
+        </div>
+        <label>Description <input name="description" maxlength="200" placeholder="e.g. 2000 bricks, mason wages for 3 days"></label>
+        <button>Add</button>
+        <p id="add-error" class="error" role="alert"></p>
+      </form>
+
+      <div class="card total"><span>Total spent</span><strong id="total">৳ 0</strong></div>
+
+      <div class="card">
+        <h2>By category</h2>
+        <div class="charts">
+          <div id="pie" class="pie" role="img" aria-label="No expenses yet"></div>
+          <table id="summary">
+            <thead><tr><th>Category</th><th class="num">Amount</th><th>Share</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>All expenses</h2>
+        <div class="scroll">
+          <table id="list">
+            <thead><tr><th>Date</th><th>Category</th><th>Description</th><th class="num">Amount</th><th><span class="sr">Delete</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
