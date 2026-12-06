@@ -32,6 +32,30 @@ function summarize(rows) {
   console.assert(s.Brick === 5.5 && s.Tiles === 1 && s.Other === 0, 'summarize');
 }
 
+// 112304 -> "১ লক্ষ ১২ হাজার ৩ শত ৪ টাকা", so a missing or extra digit is easy to spot.
+const bnDigits = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+function amountInBangla(value) {
+  const n = Number(value);
+  if (!value || !isFinite(n) || n === 0) return '';
+  let taka = Math.floor(Math.abs(n));
+  const paisa = Math.round((Math.abs(n) - taka) * 100);
+  const parts = [];
+  for (const [size, word] of [[1e7, 'কোটি'], [1e5, 'লক্ষ'], [1e3, 'হাজার'], [100, 'শত']]) {
+    if (taka >= size) { parts.push(`${bnDigits(Math.floor(taka / size))} ${word}`); taka %= size; }
+  }
+  if (taka) parts.push(bnDigits(taka));
+  let words = parts.length ? parts.join(' ') + ' টাকা' : '';
+  if (paisa) words += (words ? ' ' : '') + bnDigits(paisa) + ' পয়সা';
+  return (n < 0 ? 'ফেরত ' : '') + words;
+}
+console.assert(amountInBangla('2000') === '২ হাজার টাকা', 'bn 2000');
+console.assert(amountInBangla('7203') === '৭ হাজার ২ শত ৩ টাকা', 'bn 7203');
+console.assert(amountInBangla('112304') === '১ লক্ষ ১২ হাজার ৩ শত ৪ টাকা', 'bn 112304');
+console.assert(amountInBangla('-12500000.5') === 'ফেরত ১ কোটি ২৫ লক্ষ টাকা ৫০ পয়সা', 'bn refund');
+console.assert(amountInBangla('') === '' && amountInBangla('0') === '', 'bn empty');
+
+const showAmountWords = () => { $('amount-words').textContent = amountInBangla(addForm.amount.value); };
+
 const filtered = () => picked.size ? rows.filter(r => picked.has(r.category)) : rows;
 const filterName = () => picked.size ? [...picked].join(', ') : 'All categories';
 const sum = list => list.reduce((a, r) => a + Number(r.amount), 0);
@@ -361,6 +385,7 @@ function startEdit(r) {
   addForm.description.value = r.description;
   addForm.new_category.value = '';
   toggleNewCategory();
+  showAmountWords();
   $('form-title').textContent = 'Edit expense';
   $('submit-btn').textContent = 'Save changes';
   $('cancel-edit').hidden = false;
@@ -379,6 +404,7 @@ function stopEdit() {
   $('submit-btn').textContent = 'Add';
   $('cancel-edit').hidden = true;
   $('add-error').textContent = '';
+  showAmountWords();
 }
 $('cancel-edit').onclick = stopEdit;
 
@@ -386,6 +412,7 @@ function toggleNewCategory() {
   $('new-cat-label').hidden = addForm.category.value !== OTHER;
 }
 addForm.category.onchange = toggleNewCategory;
+addForm.amount.oninput = showAmountWords;
 setOptions(addForm.category, categoriesOf([]));
 addForm.spent_on.value = new Date().toLocaleDateString('en-CA'); // local date as YYYY-MM-DD
 
@@ -414,6 +441,7 @@ addForm.onsubmit = async e => {
     addForm.amount.value = '';
     addForm.description.value = '';
     addForm.new_category.value = '';
+    showAmountWords();
   }
   await load();
   addForm.category.value = category; // a newly named category is now in the list; keep it selected
