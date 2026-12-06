@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>House Expenses</title>
-  <link rel="stylesheet" href="style.css">
+  <!-- Bump ?v= on each release: GitHub Pages lets browsers cache files for 10 minutes. -->
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <header>
@@ -41,6 +42,16 @@
         <p id="add-error" class="error" role="alert"></p>
       </form>
 
+      <div class="card no-print">
+        <h2>Import from CSV</h2>
+        <p class="hint">Columns: <b>Date, Category, Description, Amount</b>, the same layout as "Export Excel".
+          Dates as 2026-12-31 or 31/12/2026. In Excel use <i>Save As → CSV UTF-8</i>.</p>
+        <label>Choose CSV file <input type="file" id="import-file" accept=".csv,text/csv"></label>
+        <div id="import-preview" role="status"></div>
+        <button type="button" id="import-confirm" hidden>Add</button>
+        <button type="button" id="import-cancel" class="secondary" hidden>Cancel</button>
+      </div>
+
       <div class="card total"><span>Total spent</span><strong id="total">৳ 0</strong></div>
 
       <div class="card">
@@ -57,14 +68,19 @@
       <div class="card">
         <h2>Expenses</h2>
         <div class="toolbar no-print">
-          <label>Show <select id="filter"></select></label>
+          <details class="filter">
+            <summary id="filter-summary">Show: All categories</summary>
+            <fieldset id="filter"><legend class="sr">Categories to show</legend></fieldset>
+            <button type="button" id="filter-clear" class="secondary small">Show all</button>
+          </details>
           <button type="button" id="export-pdf" class="secondary">Export PDF</button>
           <button type="button" id="export-csv" class="secondary">Export Excel</button>
         </div>
         <p id="shown-total"></p>
+        <p class="no-print"><button type="button" id="delete-selected" class="danger" hidden>Delete selected</button></p>
         <div class="scroll">
           <table id="list">
-            <thead><tr><th>Date</th><th>Category</th><th>Description</th><th class="num">Amount</th><th class="no-print"><span class="sr">Actions</span></th></tr></thead>
+            <thead><tr><th class="no-print pick"><input type="checkbox" id="select-all" aria-label="Select all shown expenses"></th><th>Date</th><th>Category</th><th>Description</th><th class="num">Amount</th><th class="no-print"><span class="sr">Actions</span></th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -73,7 +89,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
