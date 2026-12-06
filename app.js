@@ -89,16 +89,20 @@ function renderSummary(cats) {
   const body = $('summary').tBodies[0];
   body.replaceChildren();
   const stops = [], labels = [];
+  // Shares are of the positive category totals; a category whose refunds exceed its spending gets no slice.
+  const positive = Object.values(sums).reduce((a, v) => a + Math.max(v, 0), 0);
   let at = 0;
   cats.forEach((cat, i) => {
     const amt = sums[cat];
     if (!amt) return;
-    const pct = amt / total * 100, color = COLORS[i % COLORS.length];
-    stops.push(`${color} ${at}% ${(at += pct)}%`);
-    labels.push(`${cat} ${pct.toFixed(1)}%`);
+    const color = COLORS[i % COLORS.length];
     const tr = body.insertRow();
     cell(tr, cat, 'swatch').style.setProperty('--c', color);
     cell(tr, money(amt), 'num');
+    if (amt < 0) return cell(tr, '');
+    const pct = amt / positive * 100;
+    stops.push(`${color} ${at}% ${(at += pct)}%`);
+    labels.push(`${cat} ${pct.toFixed(1)}%`);
     const bar = document.createElement('div');
     bar.className = 'bar';
     bar.style.width = pct + '%';
@@ -189,10 +193,11 @@ const fileLabel = () => (picked.size ? [...picked].join('+') : 'all').replace(/[
 // CSV opens directly in Excel; the BOM makes Excel read ৳ and Bangla text correctly.
 function exportCsv() {
   const shown = filtered();
-  // Leading = + - @ would make Excel run the text as a formula.
-  const q = v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+  // Numbers go out as-is (refunds keep their minus); text starting with = + - @ is escaped
+  // because Excel would run it as a formula.
+  const q = v => typeof v === 'number' ? v : `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
   const lines = [['Date', 'Category', 'Description', 'Amount (BDT)'],
-    ...shown.map(r => [r.spent_on, r.category, r.description, r.amount]),
+    ...shown.map(r => [r.spent_on, r.category, r.description, Number(r.amount)]),
     ['', '', 'Total', sum(shown)]];
   const blob = new Blob(['﻿' + lines.map(l => l.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
@@ -264,7 +269,7 @@ function toRecords(table, known) {
     const spent_on = parseDate(get('date'));
     const amount = Number(get('amount').replace(/[৳,\s]|bdt|tk/gi, ''));
     if (!spent_on) return errors.push(`Line ${line}: date "${get('date')}" is not a valid date`);
-    if (!(amount > 0)) return errors.push(`Line ${line}: amount "${get('amount')}" is not a positive number`);
+    if (!amount || !isFinite(amount)) return errors.push(`Line ${line}: amount "${get('amount')}" is not a number other than 0`);
     const category = normalizeCategory(get('category'), cats);
     if (!cats.includes(category)) cats.push(category);
     // Undo the ' that "Export Excel" puts before text starting with = + - @
@@ -273,9 +278,9 @@ function toRecords(table, known) {
   return { records, errors };
 }
 {
-  const t = parseCsv('﻿"Date","Category","Description","Amount (BDT)"\r\n"2026-12-03","brick","\'=x ""2000"" bricks, red","24,000"\r\n31/02/2026,Rod,,5\r\n05/12/2026,,misc,0\r\n06/12/2026,,misc,7\r\n"","","Total","24000"');
+  const t = parseCsv('﻿"Date","Category","Description","Amount (BDT)"\r\n"2026-12-03","brick","\'=x ""2000"" bricks, red","24,000"\r\n31/02/2026,Rod,,5\r\n05/12/2026,,misc,0\r\n06/12/2026,,misc,7\r\n07/12/2026,Brick,Refund: returned,-1500\r\n"","","Total","24000"');
   const { records, errors } = toRecords(t, ['Brick', OTHER]);
-  console.assert(records.length === 2 && errors.length === 2, 'import counts');
+  console.assert(records.length === 3 && errors.length === 2 && records[2].amount === -1500, 'import counts');
   console.assert(records[0].category === 'Brick' && records[0].description === '=x "2000" bricks, red' && records[0].amount === 24000, 'import row');
   console.assert(records[1].spent_on === '2026-12-06' && records[1].category === OTHER, 'import date/category');
 }
@@ -387,6 +392,7 @@ addForm.spent_on.value = new Date().toLocaleDateString('en-CA'); // local date a
 addForm.onsubmit = async e => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(addForm));
+  if (!Number(f.amount)) return ($('add-error').textContent = 'Amount cannot be 0.');
   let category = f.category;
   if (category === OTHER && f.new_category.trim()) category = normalizeCategory(f.new_category, categoriesOf(rows));
   const submit = $('submit-btn');

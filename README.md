@@ -45,7 +45,7 @@ Paper notes and chat messages get lost. This app keeps every expense in one plac
 | | Feature | Details |
 |---|---|---|
 | 🔐 | **Login** | Email and password via Supabase Auth. Sign-up is closed; only accounts the owner creates can log in. |
-| ➕ | **Add expenses** | Date, category, amount (৳) and description. |
+| ➕ | **Add expenses** | Date, category, amount (৳) and description. A minus amount records a refund. |
 | 🏷️ | **Custom categories** | Built-in: Labour, Brick, Rod, Cement, Sand, Stone. Pick **Other** to name a new one (e.g. *Tiles*, *Electrical*); it is then listed for future entries. |
 | ✏️ | **Edit and delete** | Edit any entry in place; delete one, or tick several and delete them together. |
 | 📊 | **Summary and charts** | Total spent, amount and share per category, a pie chart and bars. |
@@ -127,7 +127,7 @@ Date,Category,Description,Amount
 
 - **Date:** `2026-12-31` or `31/12/2026` (day first).
 - **Category:** any name; matched to existing ones ignoring capitals. Empty means *Other*.
-- **Amount:** a positive number; `৳`, `Tk` and thousands commas are allowed.
+- **Amount:** any number except 0; `৳`, `Tk` and thousands commas are allowed. A **minus** amount is a refund or returned money and reduces the total.
 - Bad lines are listed and skipped; the rest are added in one go (all or nothing).
 - From Excel, use *Save As → CSV UTF-8* to keep Bangla text.
 

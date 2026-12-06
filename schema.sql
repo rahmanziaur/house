@@ -5,7 +5,7 @@ create table public.expenses (
   spent_on    date not null default current_date,
   category    text not null,
   description text not null default '',
-  amount      numeric(12,2) not null check (amount > 0),
+  amount      numeric(12,2) not null constraint expenses_amount_check check (amount <> 0), -- minus = refund
   created_at  timestamptz not null default now()
 );
 
