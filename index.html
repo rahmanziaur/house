@@ -4,13 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>House Expenses</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1d2330">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <!-- Bump ?v= on each release: GitHub Pages lets browsers cache files for 10 minutes. -->
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <header>
     <h1>House Expenses</h1>
-    <button id="logout" class="secondary" hidden>Log out</button>
+    <div class="header-actions">
+      <button id="install" class="secondary" hidden>Install app</button>
+      <button id="logout" class="secondary" hidden>Log out</button>
+    </div>
   </header>
 
   <main>
@@ -90,7 +97,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="config.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

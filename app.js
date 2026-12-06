@@ -357,6 +357,21 @@ $('import-confirm').onclick = async () => {
 };
 $('import-cancel').onclick = resetImport;
 
+// --- install as an app (Android Chrome) ---
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+let installPrompt = null;
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); // show our own button instead of Chrome's mini bar
+  installPrompt = e;
+  $('install').hidden = false;
+});
+$('install').onclick = () => {
+  $('install').hidden = true;
+  installPrompt?.prompt();
+  installPrompt = null;
+};
+addEventListener('appinstalled', () => { $('install').hidden = true; });
+
 // --- auth ---
 db.auth.onAuthStateChange((event, session) => {
   $('login-view').hidden = !!session;

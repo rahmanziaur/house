@@ -27,6 +27,7 @@ Log every taka spent on labour and materials, see where the money goes, and expo
 - [Screenshots](#-screenshots)
 - [How it works](#-how-it-works)
 - [Setup](#-setup)
+- [Install on Android](#-install-on-android)
 - [Using the app](#-using-the-app)
 - [CSV format](#-csv-format)
 - [Security](#-security)
@@ -53,7 +54,8 @@ Paper notes and chat messages get lost. This app keeps every expense in one plac
 | 📄 | **Export PDF** | Print-ready report of the filtered list via the browser's *Save as PDF*. |
 | 📗 | **Export Excel** | CSV file that opens in Excel, with ৳ and Bangla text intact and a total row. |
 | 📥 | **Import CSV** | Add many expenses from a spreadsheet, with a preview, skipped-line report and duplicate warning. |
-| 📱 | **Works on phones** | Responsive layout, no app install needed. |
+| 📱 | **Android app** | Install from Chrome to the home screen; opens full screen with its own icon and updates itself. |
+| 🔢 | **Amount in Bangla words** | Typing `112304` shows **১ লক্ষ ১২ হাজার ৩ শত ৪ টাকা** under the field, so a missing or extra digit is easy to spot. |
 
 ## 🖼️ Screenshots
 
@@ -102,6 +104,24 @@ python -m http.server 8000
 # open http://localhost:8000
 ```
 
+## 📲 Install on Android
+
+The site is a Progressive Web App (PWA), so it installs straight from Chrome, with no Play Store and no APK.
+
+1. Open **https://rahmanziaur.github.io/house/** in **Chrome** on the phone.
+2. Tap **Install app** in the top bar, or Chrome's **⋮ menu → Install app** (on some phones: *Add to Home screen → Install*).
+3. Open **House** from the home screen and log in once; you stay logged in.
+
+The app always loads the latest version when online, so every update on GitHub reaches the phone automatically.
+It needs internet to read and save expenses.
+
+<details>
+<summary>Need a real APK file (e.g. to share or for the Play Store)?</summary>
+
+Go to [pwabuilder.com](https://www.pwabuilder.com), enter `https://rahmanziaur.github.io/house/`, choose **Android → Generate package**.
+It wraps this same web app in a signed APK/AAB (Trusted Web Activity). Keep the signing key it gives you safe; you need it for every update.
+</details>
+
 ## 🧭 Using the app
 
 | To… | Do this |
@@ -147,6 +167,9 @@ house/
 ├── app.js          # all app logic: auth, CRUD, charts, filter, export, import
 ├── config.js       # Supabase project URL + publishable key
 ├── schema.sql      # expenses table + row-level security policies
+├── manifest.webmanifest  # app name, icons, colours for installing on Android
+├── sw.js           # service worker: makes the site installable (network first, never caches data)
+├── icons/          # app icons
 └── screenshots/    # images for this README
 ```
 
