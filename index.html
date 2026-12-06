@@ -24,13 +24,17 @@
     </section>
 
     <section id="app-view" hidden>
-      <form id="add-form" class="card">
+      <p id="print-info" class="print-only"></p>
+      <form id="add-form" class="card no-print">
         <h2>Add expense</h2>
         <div class="row">
           <label>Date <input type="date" name="spent_on" required></label>
           <label>Category <select name="category" required></select></label>
           <label>Amount (৳) <input type="number" name="amount" min="0.01" step="0.01" required inputmode="decimal"></label>
         </div>
+        <label id="new-cat-label" hidden>New category name (optional, leave empty to save as "Other")
+          <input name="new_category" maxlength="40" placeholder="e.g. Tiles, Electrical, Plumbing">
+        </label>
         <label>Description <input name="description" maxlength="200" placeholder="e.g. 2000 bricks, mason wages for 3 days"></label>
         <button>Add</button>
         <p id="add-error" class="error" role="alert"></p>
@@ -50,10 +54,16 @@
       </div>
 
       <div class="card">
-        <h2>All expenses</h2>
+        <h2>Expenses</h2>
+        <div class="toolbar no-print">
+          <label>Show <select id="filter"></select></label>
+          <button type="button" id="export-pdf" class="secondary">Export PDF</button>
+          <button type="button" id="export-csv" class="secondary">Export Excel</button>
+        </div>
+        <p id="shown-total"></p>
         <div class="scroll">
           <table id="list">
-            <thead><tr><th>Date</th><th>Category</th><th>Description</th><th class="num">Amount</th><th><span class="sr">Delete</span></th></tr></thead>
+            <thead><tr><th>Date</th><th>Category</th><th>Description</th><th class="num">Amount</th><th class="no-print"><span class="sr">Delete</span></th></tr></thead>
             <tbody></tbody>
           </table>
         </div>

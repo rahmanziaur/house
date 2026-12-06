@@ -34,3 +34,18 @@ th { font-size: .85rem; color: #4d5562; }
 .num { text-align: right; white-space: nowrap; }
 .scroll { overflow-x: auto; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+.toolbar label { margin: 0; flex: 1; min-width: 180px; }
+#shown-total { font-weight: 600; margin: 12px 0 4px; }
+
+.print-only { display: none; }
+@media print {
+  body { background: #fff; }
+  header button, .no-print { display: none !important; }
+  .print-only { display: block; }
+  .card { box-shadow: none; border: 1px solid #ccc; }
+  .scroll { overflow: visible; }
+  .pie, .bar, .swatch::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  tr { break-inside: avoid; }
+}
